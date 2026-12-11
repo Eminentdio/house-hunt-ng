@@ -8,9 +8,21 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+frontend/node_modules
+frontend/.next
 dist
 dist-ssr
 *.local
+
+# Python / Django
+backend/.venv
+backend/media
+backend/private_media
+backend/staticfiles
+__pycache__/
+*.py[cod]
+*.sqlite3
+.pytest_cache
 
 # Editor directories and files
 .vscode/*
@@ -23,6 +35,9 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.local
+backend/.env
+frontend/.env.local
 
 # Playwright test artifacts
 /test-results/
