@@ -5,6 +5,23 @@ from .fees import listing_fees
 from .models import Category, House, HouseMedia, HouseVideo, Inspection, RenovationUpdate
 
 
+def category_cover_file(category):
+    if category.cover and category.cover.name:
+        return category.cover
+    media = (
+        HouseMedia.objects.filter(
+            house__category_id=category.id,
+            house__approval_status=House.Approval.APPROVED,
+            house__is_available=True,
+            kind=HouseMedia.Kind.PHOTO,
+        )
+        .order_by("sort_order", "id")
+        .only("image")
+        .first()
+    )
+    return media.image if media else None
+
+
 def _absolute(context, file_field):
     if not file_field:
         return None
@@ -24,7 +41,7 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ("id", "name", "slug", "cover_image_url", "house_count", "is_active")
 
     def get_cover_image_url(self, obj):
-        return _absolute(self.context, obj.cover)
+        return _absolute(self.context, category_cover_file(obj))
 
     def get_house_count(self, obj):
         return getattr(obj, "house_count", 0)

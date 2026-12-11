@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 
 from accounts.models import LandlordProfile, User
 from listings.models import Category, House, HouseMedia, PlatformSetting, RenovationUpdate
+from listings.seed_photos import photo_bytes_for_slug, sync_all_category_covers, sync_demo_listing_photos
 
 CATEGORIES = [
     ("Self Contain", "self-contain"),
@@ -176,10 +177,13 @@ class Command(BaseCommand):
             profile.id_document.save("ada-id.jpg", ContentFile(jpeg_bytes((28, 25, 23), "Ada Okonkwo — demo ID")), save=False)
         profile.save()
 
+        covers = sync_all_category_covers()
+        self.stdout.write(f"Set category cover images for {covers} categories from seed_assets/.")
+
         if ada.houses.exists():
-            self.stdout.write("Sample houses already exist; left them in place.")
+            count = sync_demo_listing_photos(ada)
+            self.stdout.write(f"Refreshed photos on {count} demo listings from seed_assets/.")
         else:
-            legacy = Path(settings.BASE_DIR).parent / "legacy"
             duplex = None
             for spec in HOUSES:
                 house = House.objects.create(
@@ -199,13 +203,7 @@ class Command(BaseCommand):
                     is_available=True,
                     approval_status=House.Approval.APPROVED,
                 )
-                photo_path = legacy / spec["photo_name"] if spec["photo_name"] else None
-                if photo_path and photo_path.exists():
-                    payload = photo_path.read_bytes()
-                    filename = photo_path.name.replace(" ", "-").lower()
-                else:
-                    payload = jpeg_bytes(spec["color"], spec["title"])
-                    filename = f"{spec['slug']}.jpg"
+                payload, filename = photo_bytes_for_slug(spec["slug"])
                 media = HouseMedia(house=house, kind=HouseMedia.Kind.PHOTO, room_label=spec["room_label"], sort_order=0)
                 media.image.save(filename, ContentFile(payload), save=True)
                 if spec["slug"] == "duplex":
