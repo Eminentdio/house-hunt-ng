@@ -31,6 +31,10 @@ Open [http://localhost:3000](http://localhost:3000). The API is [http://localhos
 
 Stop any process already using ports 3000 or 8010 before `docker compose up`.
 
+### Deploy on Railway (dwell.direct.ng)
+
+Production Dockerfiles and env guidance: **[docs/railway-deploy.md](docs/railway-deploy.md)**. Use service root directories `backend/` and `frontend/` with `Dockerfile.railway` on your Railway account.
+
 ### Run the pieces yourself
 
 ```bash

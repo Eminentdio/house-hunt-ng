@@ -12,5 +12,5 @@ urlpatterns = [
     path("api/", include("listings.urls")),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Public listing media (DEBUG and production). ID documents stay on private storage + auth API.
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
